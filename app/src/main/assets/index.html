@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Hisab</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1d2733;--mut:#6b7785;--pri:#0f766e;--red:#c0392b;--grn:#1e8e4e;--bd:#e1e6eb;--wbg:#fff3e0;--wtx:#7a4300}
+@media(prefers-color-scheme:dark){:root{--bg:#10151a;--card:#1a2129;--tx:#e8edf2;--mut:#93a0ad;--pri:#2cb5a8;--red:#ff7b6b;--grn:#4cd48a;--bd:#2b3540;--wbg:#3a2a12;--wtx:#ffd9a3}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:80px}
+header{background:var(--pri);color:#fff;padding:14px 16px;font-size:20px;font-weight:700}
+header small{display:block;font-weight:400;opacity:.85;font-size:12px}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:5px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px 2px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tabs .n{background:var(--red);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-right:4px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.card.pend{border-left:6px solid #e67e22}
+.banner{background:var(--wbg);color:var(--wtx);border:1px solid #f0b46a;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;cursor:pointer}
+.miss{display:inline-block;font-size:12px;background:#e67e22;color:#fff;border-radius:12px;padding:3px 9px;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 3px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sum div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.sum b{display:block;font-size:17px;margin-top:2px}
+.sum span{font-size:12px;color:var(--mut)}
+.red{color:var(--red)}.grn{color:var(--grn)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-top:8px}
+.chip{flex:none;padding:6px 10px;border-radius:20px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px;cursor:pointer}
+.chip.pw{border-color:#e67e22}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.ord h3{margin:0 0 4px;font-size:17px}
+.ord .amt{display:flex;justify-content:space-between;font-size:14px;margin:2px 0}
+.badge{display:inline-block;font-size:12px;padding:3px 8px;border-radius:12px;margin:4px 4px 0 0;cursor:pointer;border:1px solid var(--bd);user-select:none}
+.badge.yes{background:var(--grn);color:#fff;border-color:var(--grn)}
+.badge.no{background:transparent;color:var(--mut);border-color:#e67e22}
+.btn{padding:9px 14px;border:0;border-radius:8px;background:var(--pri);color:#fff;font-size:15px;cursor:pointer}
+.btn.sec{background:var(--bd);color:var(--tx)}
+.btn.del{background:var(--red)}
+.fab{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:var(--pri);color:#fff;font-size:32px;border:0;box-shadow:0 4px 12px #0004;cursor:pointer}
+dialog{border:0;border-radius:14px;padding:16px;width:min(94vw,440px);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:#0008}
+.mut{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:16px}
+.chk input{width:22px;height:22px}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 90px;line-height:1.6}
+.foot b{color:var(--pri)}
+</style>
+</head>
+<body>
+<header>📒 Order Hisab<small>PrimeSoft Solutions · Powered by Maaz Sharafat</small></header>
+<div class="wrap">
+  <div class="tabs">
+    <button id="t1" class="on" onclick="tab(1)">Tareekh</button>
+    <button id="t4" onclick="tab(4)">⚠ Baqi</button>
+    <button id="t2" onclick="tab(2)">Parties</button>
+    <button id="t3" onclick="tab(3)">Backup</button>
+  </div>
+
+  <section id="p1">
+    <div id="pendBanner"></div>
+    <div id="bkBanner"></div>
+    <div class="card">
+      <label style="margin-top:0">Tareekh chunain</label>
+      <div class="row">
+        <input type="date" id="day" onchange="render()" style="flex:1">
+        <button class="btn sec" onclick="setToday()">Aaj</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <input id="gs" placeholder="🔍 Saari tareekhon mein party dhoondain" oninput="render()" style="margin-top:8px">
+    </div>
+    <div class="sum">
+      <div><span>Total Bill</span><b id="sB">0</b></div>
+      <div><span>Pasay Ada</span><b id="sP" class="grn">0</b></div>
+      <div><span>Baqaya</span><b id="sR" class="red">0</b></div>
+    </div>
+    <div class="mut" id="mon" style="margin:0 2px 8px"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="p4" hidden>
+    <div id="pendList"></div>
+  </section>
+
+  <section id="p2" hidden>
+    <input id="q" placeholder="Party dhoondain..." oninput="renderParties()" style="margin-bottom:10px">
+    <div id="parties"></div>
+  </section>
+
+  <section id="p3" hidden>
+    <div class="card">
+      <b>Auto backup (is phone mein)</b>
+      <p class="mut">Har change par data khud ek alag jagah (IndexedDB) mein save hota hai, roz ka ek backup, aakhri 14 din ke. Agar browser ka main data ud jaye to app khud wapas laa leti hai.</p>
+      <div id="snaps"></div>
+    </div>
+    <div class="card">
+      <b>Backup file (mehfooz rakhne ke liye)</b>
+      <p class="mut">Phone kho jaye ya browser data clear ho to sirf file wala backup bachata hai. Hafte mein ek baar WhatsApp/Drive par share kar lein.</p>
+      <div class="row">
+        <button class="btn" onclick="shareBackup()">Share (WhatsApp/Drive)</button>
+        <button class="btn sec" onclick="exportJSON()">Download (JSON)</button>
+        <button class="btn sec" onclick="exportCSV()">Excel (CSV)</button>
+      </div>
+      <label>Backup file wapas lagayen</label>
+      <input type="file" accept=".json" onchange="importJSON(this)">
+      <label>Ya backup ka text yahan paste karein</label>
+      <textarea id="pasteBk" rows="3" placeholder="[{...}]"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec" onclick="importText()">Paste se wapas lagayen</button></div>
+    </div>
+    <div class="card">
+      <button class="btn del" onclick="wipe()">Sara data delete karein</button>
+    </div>
+  </section>
+</div>
+
+<div class="foot"><b>PrimeSoft Solutions</b><br>Powered by Maaz Sharafat</div>
+<button class="fab" onclick="openForm()" aria-label="Naya order">+</button>
+
+<dialog id="dlg">
+  <form method="dialog" onsubmit="return false">
+    <b id="dTitle">Naya Order</b>
+    <label>Tareekh</label><input type="date" id="fDate">
+    <label>Party ka naam</label><input id="fParty" list="plist" autocomplete="off" placeholder="Party name"><datalist id="plist"></datalist>
+    <label>Bill amount</label><input type="number" id="fBill" inputmode="decimal" placeholder="0">
+    <label>Pasay ada kiye</label><input type="number" id="fPaid" inputmode="decimal" placeholder="0">
+    <div class="chk"><input type="checkbox" id="fSent"><label for="fSent" style="margin:0;font-size:16px;color:var(--tx)">Mall bhej diya</label></div>
+    <div class="chk"><input type="checkbox" id="fRecv"><label for="fRecv" style="margin:0;font-size:16px;color:var(--tx)">Mall mil gaya</label></div>
+    <label>Note (optional)</label><input id="fNote" placeholder="Kitab/item ki tafseel">
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn sec" onclick="dlg.close()">Cancel</button>
+      <button class="btn" onclick="save()">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY='order_hisab_v1';
+let data=[];let editId=null;
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]}
+const $=id=>document.getElementById(id);
+const dlg=$('dlg');
+
+/* ---------- storage + auto backup ---------- */
+let db=null,snapTimer=null;
+function idb(){return new Promise((res,rej)=>{if(db)return res(db);try{const r=indexedDB.open('order_hisab_bk',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function idbPut(k,v){return idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)}))}
+function idbAll(){return idb().then(d=>new Promise((res,rej)=>{const out={};const q=d.transaction('s').objectStore('s').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};q.onerror=()=>rej(q.error)}))}
+function idbDel(k){return idb().then(d=>new Promise(res=>{const t=d.transaction('s','readwrite');t.objectStore('s').delete(k);t.oncomplete=res}))}
+function autoSnap(){
+  clearTimeout(snapTimer);
+  snapTimer=setTimeout(async()=>{
+    if(!data.length)return;
+    try{
+      const snap={t:Date.now(),data:JSON.parse(JSON.stringify(data))};
+      await idbPut('latest',snap);
+      await idbPut('day-'+today(),snap);
+      const days=Object.keys(await idbAll()).filter(k=>k.startsWith('day-')).sort();
+      while(days.length>14){await idbDel(days.shift())}
+    }catch(e){}
+  },500);
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Data save nahi ho saka (browser storage band hai).')}
+  autoSnap();
+}
+function markBk(){try{localStorage.setItem('order_hisab_lastbk',String(Date.now()))}catch(e){}}
+
+/* ---------- helpers ---------- */
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(n){return Number(n||0).toLocaleString('en-PK')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nice(d){const [y,m,dd]=d.split('-');return dd+'-'+m+'-'+y}
+function isPend(o){return !o.sent||!o.recv}
+function missTxt(o){return !o.sent&&!o.recv?'Mall na bheja, na mila':(!o.sent?'Mall bhejna baqi':'Mall milna baqi')}
+function ageDays(d){return Math.max(0,Math.floor((new Date(today())-new Date(d))/86400000))}
+function setToday(){$('day').value=today();render()}
+function tab(n){for(let i=1;i<=4;i++){$('p'+i).hidden=i!==n;$('t'+i).classList.toggle('on',i===n)}if(n===1)render();if(n===2)renderParties();if(n===3)renderSnaps();if(n===4)renderPend()}
+
+/* ---------- main views ---------- */
+function updatePend(){
+  const p=data.filter(isPend);
+  $('t4').innerHTML=(p.length?`<span class="n">${p.length}</span>`:'')+'⚠ Baqi';
+  $('pendBanner').innerHTML=p.length?`<div class="banner" onclick="tab(4)">⚠ ${p.length} order(s) ka mall baqi hai — dekhne ke liye yahan dabayen</div>`:'';
+  let h='';
+  if(data.length){
+    let last=0;try{last=+localStorage.getItem('order_hisab_lastbk')||0}catch(e){}
+    const d=last?Math.floor((Date.now()-last)/86400000):null;
+    if(d===null||d>=7)h=`<div class="banner" onclick="tab(3)">💾 ${d===null?'Backup file abhi tak nahi li':'Backup file '+d+' din se nahi li'} — Backup tab mein share karein</div>`;
+  }
+  $('bkBanner').innerHTML=h;
+  if(!$('p4').hidden)renderPend();
+}
+function render(){
+  const day=$('day').value;
+  const items=data.filter(o=>o.date===day);updatePend();
+  let B=0,P=0;items.forEach(o=>{B+=o.bill;P+=o.paid});
+  $('sB').textContent=fmt(B);$('sP').textContent=fmt(P);$('sR').textContent=fmt(B-P);
+  const mo=day.slice(0,7);let mB=0,mP=0,mN=0;data.forEach(o=>{if(o.date.slice(0,7)===mo){mB+=o.bill;mP+=o.paid;mN++}});
+  $('mon').innerHTML=mN?`Is mahine (${mo.slice(5)}-${mo.slice(0,4)}): ${mN} order · Bill <b>${fmt(mB)}</b> · Pasay <b>${fmt(mP)}</b> · Baqaya <b class="red">${fmt(mB-mP)}</b>`:'';
+  const dates=[...new Set(data.map(o=>o.date))].sort().reverse();
+  $('chips').innerHTML=dates.length?dates.map(d=>{const pw=data.some(o=>o.date===d&&isPend(o));return `<button class="chip ${d===day?'on':''} ${pw?'pw':''}" onclick="pick('${d}')">${pw?'⚠ ':''}${nice(d)} (${data.filter(o=>o.date===d).length})</button>`}).join(''):'<span class="mut">Abhi koi entry nahi</span>';
+  const gq=$('gs').value.trim().toLowerCase();
+  if(gq){const f=data.filter(o=>o.party.toLowerCase().includes(gq)||(o.note||'').toLowerCase().includes(gq)).sort((a,b)=>b.date.localeCompare(a.date));
+    $('list').innerHTML=f.length?`<div class="mut" style="margin-bottom:8px">${f.length} order mile (saari tareekhon se)</div>`+f.map(o=>card(o,true)).join(''):'<div class="empty">Kuch nahi mila.</div>'}
+  else $('list').innerHTML=items.length?items.map(o=>card(o)).join(''):`<div class="empty">${nice(day)} ko koi order nahi.<br>Neeche + dabayen.</div>`;
+  $('plist').innerHTML=[...new Set(data.map(o=>o.party))].sort().map(p=>`<option value="${esc(p)}">`).join('');
+}
+function pick(d){$('day').value=d;render()}
+function card(o,showDate){
+  const rem=o.bill-o.paid,pd=isPend(o);
+  return `<div class="card ord ${pd?'pend':''}">
+    ${pd?`<div class="miss">⚠ ${missTxt(o)}</div>`:''}
+    <h3>${esc(o.party)}${showDate?` <span class="mut">· ${nice(o.date)} (${ageDays(o.date)} din purana)</span>`:''}</h3>
+    <div class="amt"><span>Bill</span><b>${fmt(o.bill)}</b></div>
+    <div class="amt"><span>Pasay ada</span><b class="grn">${fmt(o.paid)}</b></div>
+    <div class="amt"><span>Baqaya</span><b class="${rem>0?'red':'grn'}">${fmt(rem)}</b></div>
+    <span class="badge ${o.sent?'yes':'no'}" onclick="toggle('${o.id}','sent')">${o.sent?'✔':'✖'} Mall bhej diya</span>
+    <span class="badge ${o.recv?'yes':'no'}" onclick="toggle('${o.id}','recv')">${o.recv?'✔':'✖'} Mall mil gaya</span>
+    ${o.note?`<div class="mut" style="margin-top:6px">${esc(o.note)}</div>`:''}
+    <div class="row" style="margin-top:10px">
+      ${rem>0?`<button class="btn" onclick="fullPaid('${o.id}')">Pura paid</button>`:''}
+      <button class="btn sec" onclick="openForm('${o.id}')">Edit</button>
+      <button class="btn del" onclick="del('${o.id}')">Delete</button>
+    </div></div>`;
+}
+function renderPend(){
+  const p=data.filter(isPend).sort((a,b)=>a.date.localeCompare(b.date));
+  const ns=p.filter(o=>!o.sent).length,nr=p.filter(o=>o.sent&&!o.recv).length;
+  $('pendList').innerHTML=p.length
+    ?`<div class="card mut">Bhejna baqi: <b>${ns}</b> · Bheja hua, milna baqi: <b>${nr}</b><br>Sab se purane pehle dikhaye gaye hain.</div>`+p.map(o=>card(o,true)).join('')
+    :'<div class="empty">✅ Sab orders ka mall bhej diya gaya aur mil gaya.</div>';
+}
+function toggle(id,k){const o=data.find(x=>x.id===id);o[k]=!o[k];persist();render();if(!$('p2').hidden)renderParties()}
+function fullPaid(id){const o=data.find(x=>x.id===id);if(o&&confirm(o.party+': baqaya '+fmt(o.bill-o.paid)+' ko paid mark karein?')){o.paid=o.bill;persist();render()}}
+function del(id){if(confirm('Ye entry delete karein?')){data=data.filter(x=>x.id!==id);persist();render()}}
+
+function openForm(id){
+  editId=id||null;const o=id?data.find(x=>x.id===id):null;
+  $('dTitle').textContent=o?'Order Edit':'Naya Order';
+  $('fDate').value=o?o.date:($('day').value||today());
+  $('fParty').value=o?o.party:'';
+  $('fBill').value=o?o.bill:'';
+  $('fPaid').value=o?o.paid:'';
+  $('fSent').checked=o?o.sent:false;
+  $('fRecv').checked=o?o.recv:false;
+  $('fNote').value=o?o.note:'';
+  dlg.showModal();
+}
+function save(){
+  const party=$('fParty').value.trim(),date=$('fDate').value;
+  if(!party||!date){alert('Tareekh aur party ka naam zaroori hai.');return}
+  const rec={date,party,bill:parseFloat($('fBill').value)||0,paid:parseFloat($('fPaid').value)||0,sent:$('fSent').checked,recv:$('fRecv').checked,note:$('fNote').value.trim()};
+  if(editId){Object.assign(data.find(x=>x.id===editId),rec)}
+  else{rec.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);data.push(rec)}
+  persist();dlg.close();$('day').value=date;render();
+}
+
+function renderParties(){
+  const q=$('q').value.trim().toLowerCase();
+  const m={};
+  data.forEach(o=>{const k=o.party;(m[k]=m[k]||{b:0,p:0,n:0,ns:0,nr:0,items:[]});const r=m[k];r.b+=o.bill;r.p+=o.paid;r.n++;if(!o.sent)r.ns++;if(o.sent&&!o.recv)r.nr++;r.items.push(o)});
+  const names=Object.keys(m).filter(n=>n.toLowerCase().includes(q)).sort((a,b)=>(m[b].b-m[b].p)-(m[a].b-m[a].p));
+  $('parties').innerHTML=names.length?names.map(n=>{const r=m[n],rem=r.b-r.p,pw=r.ns+r.nr>0;
+    return `<details class="card ${pw?'pend':''}"><summary><b>${esc(n)}</b>${pw?' ⚠':''} — Baqaya: <b class="${rem>0?'red':'grn'}">${fmt(rem)}</b></summary>
+    <div class="mut" style="margin:6px 0">Bill ${fmt(r.b)} · Pasay ${fmt(r.p)} · ${r.n} order · Bhejna baqi ${r.ns} · Milna baqi ${r.nr}</div>
+    ${r.items.sort((a,b)=>b.date.localeCompare(a.date)).map(o=>`<div class="amt" style="display:flex;justify-content:space-between;border-top:1px solid var(--bd);padding:6px 0;font-size:14px"><span>${nice(o.date)} ${o.sent?'📦':'✖'}${o.recv?'✅':'✖'}</span><span>${fmt(o.bill)} / ${fmt(o.paid)}</span></div>`).join('')}
+    </details>`}).join(''):'<div class="empty">Koi party nahi mili.</div>';
+}
+
+/* ---------- backup / restore ---------- */
+async function renderSnaps(){
+  const box=$('snaps');
+  try{
+    const all=await idbAll();
+    const keys=Object.keys(all).filter(k=>k.startsWith('day-')).sort().reverse();
+    box.innerHTML=keys.length?keys.map(k=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--bd);padding:6px 0"><span>${nice(k.slice(4))} <span class="mut">(${all[k].data.length} entries)</span></span><button class="btn sec" onclick="restoreSnap('${k}')">Restore</button></div>`).join(''):'<div class="mut">Abhi koi auto backup nahi. Pehli entry save hote hi ban jayega.</div>';
+  }catch(e){box.innerHTML='<div class="mut">Auto backup is browser mein available nahi.</div>'}
+}
+async function restoreSnap(k){
+  const all=await idbAll();const s=all[k];if(!s)return;
+  if(confirm(nice(k.slice(4))+' ke backup se data wapas lagayen? Maujooda data badal jayega.')){
+    data=s.data;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+    render();renderSnaps();alert('Data wapas aa gaya.');
+  }
+}
+function dl(name,text,type){if(window.Android&&Android.shareText){Android.shareText(name,text);return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function exportJSON(){dl('order-hisab-backup-'+today()+'.json',JSON.stringify(data),'application/json');markBk();render()}
+async function shareBackup(){
+  if(window.Android){exportJSON();return}
+  const f=new File([JSON.stringify(data)],'order-hisab-backup-'+today()+'.json',{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Order Hisab Backup'});markBk();render()}
+    else{alert('Is browser mein share nahi ho sakta, file download ho rahi hai.');exportJSON()}
+  }catch(e){}
+}
+function exportCSV(){
+  const rows=[['Tareekh','Party','Bill','Pasay','Baqaya','Mall bhej diya','Mall mil gaya','Note']];
+  data.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>rows.push([o.date,o.party,o.bill,o.paid,o.bill-o.paid,o.sent?'Haan':'Nahi',o.recv?'Haan':'Nahi',o.note]));
+  dl('order-hisab-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');
+}
+function applyBackup(txt){try{const d=JSON.parse(txt);if(!Array.isArray(d))throw 0;if(confirm('Maujooda data ki jagah backup lagayen?')){data=d;persist();render();alert('Backup lag gaya.')}}catch(e){alert('Ye sahi backup nahi hai.')}}
+function importText(){applyBackup($('pasteBk').value.trim())}
+function importJSON(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Maujooda data ki jagah backup lagayen?')){data=d;persist();render();alert('Backup lag gaya.')}}catch(e){alert('Ye sahi backup file nahi hai.')}};
+  r.readAsText(f);
+}
+function wipe(){if(confirm('Sara data hamesha ke liye delete ho jayega. Pakka?')){data=[];persist();render()}}
+
+/* ---------- start ---------- */
+setToday();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let fresh=false;try{fresh=localStorage.getItem(KEY)===null}catch(e){fresh=true}
+if(fresh){idbAll().then(all=>{const s=all.latest;if(s&&s.data&&s.data.length&&!data.length){data=s.data;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}render();alert('Aap ka data auto backup se wapas aa gaya ('+s.data.length+' entries).')}}).catch(()=>{})}
+</script>
+</body>
+</html>
